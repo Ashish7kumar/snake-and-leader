@@ -1,0 +1,302 @@
+================================================================
+          SNAKE AND LADDER – GAME WALKTHROUGH
+================================================================
+
+TABLE OF CONTENTS
+-----------------
+  1. Overview
+  2. Requirements & Installation
+  3. How to Run
+  4. CLI Options
+  5. Board Configurations
+  6. Player Setup
+  7. Gameplay Loop (Turn-by-Turn)
+  8. Snakes Reference
+  9. Ladders Reference
+  10. End of Game
+  11. Game Log
+  12. Running with Docker
+  13. Tips & Tricks
+
+================================================================
+1. OVERVIEW
+================================================================
+
+Snake and Ladder is a console-based two-to-four player board game.
+Players take turns rolling a six-sided dice and advancing along a
+100-cell (or 50-cell) numbered board. Landing on a snake's head
+slides you down to its tail; landing on a ladder's bottom climbs
+you up to its top. The first player to land exactly on the final
+cell wins.
+
+================================================================
+2. REQUIREMENTS & INSTALLATION
+================================================================
+
+Python version : 3.10 or higher (uses | union type hints)
+
+Dependencies:
+  numpy  >= 1.24.0   (board cell array)
+  pandas >= 2.0.0    (board summary DataFrame)
+
+Install dependencies:
+  pip install -r requirements.txt
+
+================================================================
+3. HOW TO RUN
+================================================================
+
+Basic interactive mode (asks for player names in the terminal):
+  python main.py
+
+With a custom board configuration file:
+  python main.py --config config/board_config_small.json
+
+Skip all "Press Enter" prompts (auto-play / CI / Docker):
+  python main.py --auto
+
+Provide player names directly on the command line:
+  python main.py --players Alice Bob
+
+All options combined:
+  python main.py --config config/board_config.json --players Alice Bob --auto
+
+================================================================
+4. CLI OPTIONS
+================================================================
+
+  --config  <path>       Path to a JSON board configuration file.
+                         Default: config/board_config.json
+                         Falls back to the built-in default board
+                         if the file is missing or malformed.
+
+  --players <N1> <N2>…   One or more player names separated by spaces.
+                         Minimum 2, maximum 4 players.
+                         If omitted, the game prompts interactively.
+
+  --auto                 Skip "Press Enter to roll" prompts.
+                         Useful for automated runs or Docker.
+
+  --no-board             Hide the visual board grid shown at start.
+
+================================================================
+5. BOARD CONFIGURATIONS
+================================================================
+
+Two ready-made JSON configs are included:
+
+  config/board_config.json        – Standard 100-cell board
+  config/board_config_small.json  – Compact  50-cell board
+
+JSON format:
+  {
+      "board_size": 100,
+      "snakes":  [{"head": <n>, "tail": <n>}, ...],
+      "ladders": [{"bottom": <n>, "top": <n>}, ...]
+  }
+
+Rules enforced by the loader:
+  • board_size must be a positive multiple of 10.
+  • Snake head must be greater than snake tail.
+  • Ladder top must be greater than ladder bottom.
+  • No position may fall outside the range [1, board_size].
+
+You can create your own config file and pass it via --config.
+
+================================================================
+6. PLAYER SETUP
+================================================================
+
+Interactive mode (no --players flag):
+  Step 1 – The game asks: "Enter number of players (2–4):"
+           Type a number between 2 and 4 and press Enter.
+
+  Step 2 – For each player the game asks: "Name for Player N:"
+           Type a name and press Enter.
+           If left blank, the player is named "PlayerN".
+
+  On any input error, the game falls back to two default
+  players named Alice and Bob.
+
+CLI mode (--players flag):
+  python main.py --players Alice Bob Charlie
+  Names are trimmed of whitespace; empty names are skipped.
+  Minimum 2 and maximum 4 valid names are required.
+
+Each player is assigned a token (P1, P2, P3, P4) in order.
+
+================================================================
+7. GAMEPLAY LOOP (TURN-BY-TURN)
+================================================================
+
+After setup the game prints the board header and, unless
+--no-board is set, a visual grid of the board.
+
+Each turn follows this sequence:
+
+  [1] If not in auto mode, the game shows:
+        "Press Enter to roll for <PlayerName> ..."
+      Press Enter to continue.
+
+  [2] The dice is rolled (1–6). Result is printed:
+        "Rolled: 4"
+
+  [3] The player moves forward by the rolled amount.
+      If the new position would exceed the final cell,
+      the move is refused:
+        "Cannot move! Roll of 5 would overshoot position 100.
+         Staying at 97."
+
+  [4] If the player lands on a snake's head:
+        "Snake! Sliding from 97 down to 78."
+      The player is moved to the snake's tail.
+
+  [5] If the player lands on a ladder's bottom:
+        "Ladder! Climbing from 28 up to 84."
+      The player is moved to the ladder's top.
+
+  [6] The current standings are printed (all players sorted
+      by position, highest first).
+
+  [7] The turn passes to the next player in rotation.
+
+  [8] When a player lands exactly on the final cell:
+        "*** <NAME> WINS THE GAME! ***"
+      The game loop ends.
+
+Example turn output:
+  -------------------------------------------------------
+    Alice's turn  |  position: 31
+  -------------------------------------------------------
+    Rolled: 6
+    Moved to 37
+    Ladder! Climbing from 28... (if applicable)
+
+    Standings:
+      1. Alice        -  37
+      2. Bob          -  22
+
+================================================================
+8. SNAKES REFERENCE  (standard 100-cell board)
+================================================================
+
+  Snake #  |  Head  →  Tail  |  Slides down
+  ---------+-----------------+-------------
+     1      |   97   →   78  |    19 cells
+     2      |   95   →   56  |    39 cells
+     3      |   88   →   24  |    64 cells  ← longest
+     4      |   62   →   19  |    43 cells
+     5      |   48   →   26  |    22 cells
+     6      |   36   →    6  |    30 cells
+     7      |   32   →   10  |    22 cells
+     8      |   17   →    3  |    14 cells
+
+================================================================
+9. LADDERS REFERENCE  (standard 100-cell board)
+================================================================
+
+  Ladder # |  Bottom →  Top  |  Climbs up
+  ---------+-----------------+-----------
+     1      |    1   →   38  |   37 cells  ← longest
+     2      |    4   →   14  |   10 cells
+     3      |    9   →   31  |   22 cells
+     4      |   20   →   45  |   25 cells
+     5      |   28   →   84  |   56 cells
+     6      |   40   →   59  |   19 cells
+     7      |   51   →   67  |   16 cells
+     8      |   63   →   81  |   18 cells
+     9      |   71   →   91  |   20 cells
+
+================================================================
+10. END OF GAME
+================================================================
+
+Once a winner is declared the game prints a summary:
+
+  =========================================================
+                         GAME OVER
+  =========================================================
+
+    Winner        : Alice
+    Total turns   : 74
+
+    Final positions:
+      Alice        - 100  (12 moves)
+      Bob          -  67  (11 moves)
+
+    Dice avg roll : 3.52
+    Most rolled   : 4 (9 times)
+
+    Game log (last 10 turns):
+      Turn   65: Alice        rolled 3 -> position 97
+      Turn   66: Bob          rolled 6 -> position 61
+      ...
+
+================================================================
+11. GAME LOG
+================================================================
+
+After every game a full turn-by-turn log is saved to:
+  game_log.txt   (in the project root directory)
+
+Log format:
+  SNAKE AND LADDER – GAME LOG
+  ========================================
+  Winner     : Alice
+  Total turns: 74
+
+  Turn-by-turn:
+    Turn    1: Alice        rolled 3 -> position 3
+    Turn    2: Bob          rolled 5 -> position 5
+    ...
+
+If the file cannot be written (e.g. permission error), a
+warning is printed and the game exits normally.
+
+================================================================
+12. RUNNING WITH DOCKER
+================================================================
+
+A Dockerfile is included for containerised / headless runs.
+
+Build the image:
+  docker build -t snake-ladder .
+
+Run with auto-play and default players:
+  docker run --rm snake-ladder
+
+Run with custom players:
+  docker run --rm snake-ladder --players Alice Bob --auto
+
+Retrieve the game log after the run:
+  docker run --rm -v "%cd%":/app snake-ladder --auto
+
+Note: interactive prompts are automatically bypassed inside
+Docker because stdin is non-interactive (EOFError is caught
+and the game falls back to auto mode or default players).
+
+================================================================
+13. TIPS & TRICKS
+================================================================
+
+• Land on cell 1 at the very start to ride the longest ladder
+  straight to cell 38.
+
+• Avoid reaching cell 88 – the snake there drops you all the
+  way to cell 24 (64 cells back, the longest snake).
+
+• Landing on cell 28 sends you up to 84 – one of the most
+  valuable ladders on the board.
+
+• In the small (50-cell) board, cell 49 has a snake to 11,
+  making the final stretch very dangerous.
+
+• Use --auto with output redirection to analyse many games:
+    python main.py --auto > run1.txt
+
+• Provide a custom JSON config to experiment with different
+  snake/ladder placements without modifying source code.
+
+================================================================
+                     HAVE FUN PLAYING!
+================================================================

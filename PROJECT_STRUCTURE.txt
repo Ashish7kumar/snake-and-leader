@@ -1,0 +1,15 @@
+snake-ladder/
+├── config/
+│   ├── board_config.json         # Standard 100-cell board
+│   └── board_config_small.json   # Alternative 50-cell board
+├── src/
+│   ├── __init__.py
+│   ├── dice.py      # Dice   – roll, generator, reduce-based average
+│   ├── snake.py     # Snake  – head/tail, bites()
+│   ├── ladder.py    # Ladder – bottom/top, climbs()
+│   ├── player.py    # Player – move, track_move decorator, generator history
+│   ├── board.py     # Board  – numpy cells, pandas summary, visual display
+│   └── game.py      # Game   – turn cycle generator, announce_turn decorator
+├── main.py           # Entry point – argparse, exception handling
+├── requirements.txt
+└── Dockerfile

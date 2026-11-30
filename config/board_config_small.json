@@ -1,0 +1,16 @@
+{
+    "board_size": 50,
+    "snakes": [
+        {"head": 49, "tail": 11},
+        {"head": 46, "tail": 5},
+        {"head": 39, "tail": 14},
+        {"head": 27, "tail": 8}
+    ],
+    "ladders": [
+        {"bottom": 2,  "top": 21},
+        {"bottom": 7,  "top": 18},
+        {"bottom": 16, "top": 33},
+        {"bottom": 26, "top": 42},
+        {"bottom": 35, "top": 48}
+    ]
+}

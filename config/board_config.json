@@ -1,0 +1,24 @@
+{
+    "board_size": 100,
+    "snakes": [
+        {"head": 97, "tail": 78},
+        {"head": 95, "tail": 56},
+        {"head": 88, "tail": 24},
+        {"head": 62, "tail": 19},
+        {"head": 48, "tail": 26},
+        {"head": 36, "tail": 6},
+        {"head": 32, "tail": 10},
+        {"head": 17, "tail": 3}
+    ],
+    "ladders": [
+        {"bottom": 1,  "top": 38},
+        {"bottom": 4,  "top": 14},
+        {"bottom": 9,  "top": 31},
+        {"bottom": 20, "top": 45},
+        {"bottom": 28, "top": 84},
+        {"bottom": 40, "top": 59},
+        {"bottom": 51, "top": 67},
+        {"bottom": 63, "top": 81},
+        {"bottom": 71, "top": 91}
+    ]
+}
